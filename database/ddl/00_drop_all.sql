@@ -1,6 +1,8 @@
 -- Name       : IKUZWE SHEMA ELYSEE
 -- Student ID : 28938
 -- Group      : Wednesday Group C
+-- PDB        : c_28938_elysee_busticket_db
+
 
 BEGIN
   FOR v IN (SELECT view_name FROM user_views WHERE view_name LIKE 'VW\_%' ESCAPE '\') LOOP

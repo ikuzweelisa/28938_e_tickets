@@ -1,3 +1,7 @@
+-- Name       : IKUZWE SHEMA ELYSEE
+-- Student ID : 28938
+-- Group      : Wednesday Group C
+-- PDB        : c_28938_elysee_busticket_db
 
 CREATE TABLESPACE busticket_data
   DATAFILE '/opt/oracle/oradata/FREE/c_28938_elysee_busticket_db/busticket_data01.dbf'

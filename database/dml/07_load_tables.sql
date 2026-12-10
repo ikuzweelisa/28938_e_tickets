@@ -1,6 +1,8 @@
 -- Name       : IKUZWE SHEMA ELYSEE
 -- Student ID : 28938
 -- Group      : Wednesday Group C
+-- PDB        : c_28938_elysee_busticket_db
+
 
 INSERT INTO company (company_name)
 SELECT DISTINCT company_name FROM stg_ticket_clean ORDER BY company_name;

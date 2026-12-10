@@ -1,6 +1,8 @@
 -- Name       : IKUZWE SHEMA ELYSEE
 -- Student ID : 28938
 -- Group      : Wednesday Group C
+-- PDB        : c_28938_elysee_busticket_db
+
 
 CREATE INDEX idx_bus_company_id ON bus (company_id) TABLESPACE busticket_idx;
 

@@ -1,6 +1,8 @@
 -- Name       : IKUZWE SHEMA ELYSEE
 -- Student ID : 28938
 -- Group      : Wednesday Group C
+-- PDB        : c_28938_elysee_busticket_db
+
 
 CREATE TABLE stg_ticket_raw (
   ticket_number      VARCHAR2(100),

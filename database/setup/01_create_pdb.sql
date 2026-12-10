@@ -1,3 +1,8 @@
+-- Name       : IKUZWE SHEMA ELYSEE
+-- Student ID : 28938
+-- Group      : Wednesday Group C
+-- PDB        : c_28938_elysee_busticket_db
+
 CREATE PLUGGABLE DATABASE c_28938_elysee_busticket_db
   ADMIN USER ikuzwe IDENTIFIED BY 123
   FILE_NAME_CONVERT = (

@@ -1,6 +1,8 @@
 -- Name       : IKUZWE SHEMA ELYSEE
 -- Student ID : 28938
 -- Group      : Wednesday Group C
+-- PDB        : c_28938_elysee_busticket_db
+
 
 CREATE OR REPLACE VIEW vw_ticket_details AS
 SELECT tk.ticket_id,

@@ -1,6 +1,8 @@
 -- Name       : IKUZWE SHEMA ELYSEE
 -- Student ID : 28938
 -- Group      : Wednesday Group C
+-- PDB        : c_28938_elysee_busticket_db
+
 
 ALTER TABLE company  ADD CONSTRAINT pk_company  PRIMARY KEY (company_id)  USING INDEX TABLESPACE busticket_idx ENABLE VALIDATE;
 ALTER TABLE bus_type ADD CONSTRAINT pk_bus_type PRIMARY KEY (bus_type_id) USING INDEX TABLESPACE busticket_idx ENABLE VALIDATE;

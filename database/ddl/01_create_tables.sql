@@ -1,6 +1,8 @@
 -- Name       : IKUZWE SHEMA ELYSEE
 -- Student ID : 28938
 -- Group      : Wednesday Group C
+-- PDB        : c_28938_elysee_busticket_db
+
 
 CREATE TABLE company (
   company_id    NUMBER(10)   GENERATED ALWAYS AS IDENTITY CONSTRAINT nn_company_company_id NOT NULL,
