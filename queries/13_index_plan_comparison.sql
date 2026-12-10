@@ -1,17 +1,9 @@
--- ============================================================================
--- File       : 13_index_plan_comparison.sql
--- Purpose    : Task 5: execution plan of one query before and after an index
 -- Name       : IKUZWE SHEMA ELYSEE
 -- Student ID : 28938
 -- Group      : Wednesday Group C
--- Project    : Intercity Bus Ticket Booking System (busticket)
--- Course     : INSY 8311 - Database Development with PL/SQL
--- Phase      : IV - Tables, Data Loading and Validation
--- Run as     : elysee_admin, connected to the PDB c_28938_elysee_busticket_db
--- ============================================================================
+-- PDB        : c_28938_elysee_busticket_db
 
--- Query: all tickets of one trip. ticket is the biggest table (2993 rows) and trip_id is a foreign key.
--- Run after the data is loaded. Statistics first, so the optimizer knows the table size.
+
 EXEC DBMS_STATS.GATHER_TABLE_STATS(USER, 'TICKET');
 
 -- ---------- BEFORE: drop the index, read the plan ----------

@@ -1,14 +1,7 @@
--- ============================================================================
--- File       : 11_views_queries.sql
--- Purpose    : Task 6: query each of the four views
 -- Name       : IKUZWE SHEMA ELYSEE
 -- Student ID : 28938
 -- Group      : Wednesday Group C
--- Project    : Intercity Bus Ticket Booking System (busticket)
--- Course     : INSY 8311 - Database Development with PL/SQL
--- Phase      : IV - Tables, Data Loading and Validation
--- Run as     : elysee_admin, connected to the PDB c_28938_elysee_busticket_db
--- ============================================================================
+-- PDB        : c_28938_elysee_busticket_db
 
 -- 1. Reporting view
 SELECT * FROM vw_ticket_details WHERE ROWNUM <= 10 ORDER BY issued_at;

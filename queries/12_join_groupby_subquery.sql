@@ -1,16 +1,8 @@
--- ============================================================================
--- File       : 12_join_groupby_subquery.sql
--- Purpose    : Task 10: test queries using joins, GROUP BY and subqueries
 -- Name       : IKUZWE SHEMA ELYSEE
 -- Student ID : 28938
 -- Group      : Wednesday Group C
--- Project    : Intercity Bus Ticket Booking System (busticket)
--- Course     : INSY 8311 - Database Development with PL/SQL
--- Phase      : IV - Tables, Data Loading and Validation
--- Run as     : elysee_admin, connected to the PDB c_28938_elysee_busticket_db
--- ============================================================================
+-- PDB        : c_28938_elysee_busticket_db
 
--- JOIN: tickets with their route, bus and company (5 tables)
 SELECT co.company_name, r.origin, r.destination, b.plate_no, COUNT(*) AS tickets
   FROM ticket tk
   JOIN trip t ON t.trip_id = tk.trip_id
