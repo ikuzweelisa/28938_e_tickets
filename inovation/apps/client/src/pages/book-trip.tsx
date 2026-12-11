@@ -1,22 +1,71 @@
 import { useState, type FormEvent } from 'react';
-import { ArrowLeftRight, MapPin, Search } from 'lucide-react';
-import { EmptyMessage, Field, InfoMessage, PageHeader, Panel, buttonClassName, inputClassName } from '@eticket/ui';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { ArrowLeftRight, Search } from 'lucide-react';
+import { EmptyMessage, ErrorMessage, Field, LoadingMessage, LocationSelect, PageHeader, Panel, SuccessMessage, TicketCard, buttonClassName, getRouteLocations, inputClassName } from '@eticket/ui';
+import { api } from '../api';
+
+function matches(departureTime: string, date: string, period: string) {
+  const value = new Date(departureTime);
+  const hour = value.getHours();
+  const current = hour < 12 ? 'MORNING' : hour < 17 ? 'AFTERNOON' : 'EVENING';
+  // en-CA formats a date as YYYY-MM-DD, the same as a date input
+  return value.toLocaleDateString('en-CA') === date && (period === 'ANY' || period === current);
+}
 
 export default function BookTripPage() {
   const [origin, setOrigin] = useState('');
   const [destination, setDestination] = useState('');
   const [travelDate, setTravelDate] = useState('');
   const [departure, setDeparture] = useState('ANY');
-  const [searchStarted, setSearchStarted] = useState(false);
+  const [search, setSearch] = useState<{ origin: string; destination: string; date: string; period: string } | null>(null);
+  const [tripId, setTripId] = useState<number | null>(null);
+  const [customerName, setCustomerName] = useState('');
+  const routes = useQuery({ queryKey: ['routes'], queryFn: api.routes });
+  const { origins, destinations } = getRouteLocations(routes.data, origin);
+  const trips = useQuery({
+    queryKey: ['trip-search', search?.origin, search?.destination],
+    queryFn: () => api.searchTrips(search!.origin, search!.destination),
+    enabled: search !== null,
+  });
+  const booking = useMutation({
+    mutationFn: api.bookOnline,
+    onSuccess: () => {
+      setCustomerName('');
+      void trips.refetch();
+    },
+  });
+  const ticket = useQuery({
+    queryKey: ['ticket', booking.data?.ticketId],
+    queryFn: () => api.ticket(booking.data!.ticketId),
+    enabled: booking.data !== undefined,
+  });
+  const results = search ? trips.data?.filter((trip) => matches(trip.DEPARTURE_TIME, search.date, search.period)) : undefined;
 
   function searchTrips(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setSearchStarted(true);
+    setSearch({ origin: origin.trim(), destination: destination.trim(), date: travelDate, period: departure });
+    setTripId(null);
+    booking.reset();
+  }
+
+  function handleOriginChange(nextOrigin: string) {
+    setOrigin(nextOrigin);
+    if (destination && !getRouteLocations(routes.data, nextOrigin).destinations.includes(destination)) {
+      setDestination('');
+    }
   }
 
   function swapRoute() {
-    setOrigin(destination);
-    setDestination(origin);
+    const nextOrigin = origins.includes(destination) ? destination : '';
+    const nextDestination =
+      nextOrigin && getRouteLocations(routes.data, nextOrigin).destinations.includes(origin) ? origin : '';
+    setOrigin(nextOrigin);
+    setDestination(nextDestination);
+  }
+
+  function bookTrip(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    booking.mutate({ tripId: tripId!, customerName: customerName.trim() });
   }
 
   return (
@@ -30,10 +79,14 @@ export default function BookTripPage() {
       <Panel title="Find your trip" description="Choose your route and travel date to see available departures.">
         <form onSubmit={searchTrips} className="grid items-end gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_minmax(180px,0.9fr)_minmax(150px,0.8fr)_auto]">
           <Field label="From">
-            <span className="relative block">
-              <MapPin className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-              <input required value={origin} onChange={(event) => setOrigin(event.target.value)} placeholder="City or station" className={`${inputClassName} pl-9`} />
-            </span>
+            <LocationSelect
+              required
+              value={origin}
+              onChange={handleOriginChange}
+              options={origins}
+              loading={routes.isLoading}
+              placeholder="Select origin"
+            />
           </Field>
 
           <button
@@ -46,10 +99,14 @@ export default function BookTripPage() {
           </button>
 
           <Field label="To">
-            <span className="relative block">
-              <MapPin className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-              <input required value={destination} onChange={(event) => setDestination(event.target.value)} placeholder="City or station" className={`${inputClassName} pl-9`} />
-            </span>
+            <LocationSelect
+              required
+              value={destination}
+              onChange={setDestination}
+              options={destinations}
+              loading={routes.isLoading}
+              placeholder="Select destination"
+            />
           </Field>
 
           <Field label="Travel date">
@@ -70,6 +127,7 @@ export default function BookTripPage() {
             Search trips
           </button>
         </form>
+        {routes.error ? <div className="mt-3"><ErrorMessage message={routes.error.message} /></div> : null}
       </Panel>
 
       <section className="mt-7" aria-labelledby="available-trips-title">
@@ -81,11 +139,41 @@ export default function BookTripPage() {
           <p className="text-sm text-muted-foreground">Live departures only</p>
         </div>
 
-        {searchStarted ? (
-          <InfoMessage message="Trip search is not connected yet. No sample departures are shown." />
-        ) : (
-          <EmptyMessage>Enter your route and travel date to search for current departures.</EmptyMessage>
-        )}
+        {search === null ? <EmptyMessage>Enter your route and travel date to search for current departures.</EmptyMessage> : null}
+        {trips.error ? <ErrorMessage message={trips.error.message} /> : null}
+        {trips.isLoading ? <LoadingMessage>Searching trips...</LoadingMessage> : null}
+        {results?.length === 0 ? <EmptyMessage>No departures match that route and date.</EmptyMessage> : null}
+
+        <ul className="space-y-2">
+          {results?.map((trip) => (
+            <li key={trip.TRIP_ID} className="flex flex-wrap items-center justify-between gap-3 border border-border bg-card px-4 py-3 text-sm">
+              <span className="text-foreground">{trip.ORIGIN} to {trip.DESTINATION}</span>
+              <span className="text-muted-foreground">{new Intl.DateTimeFormat('en-RW', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(trip.DEPARTURE_TIME))}</span>
+              <span className="text-muted-foreground">{trip.SEATS_LEFT} seats left</span>
+              <span className="tabular-nums text-foreground">{new Intl.NumberFormat('en-RW').format(trip.FARE)} RWF</span>
+              <button type="button" disabled={trip.SEATS_LEFT < 1} onClick={() => { setTripId(trip.TRIP_ID); booking.reset(); }} className={buttonClassName}>
+                {tripId === trip.TRIP_ID ? 'Selected' : 'Select'}
+              </button>
+            </li>
+          ))}
+        </ul>
+
+        {tripId !== null ? (
+          <Panel title="Book your ticket" description={`Trip ${tripId}`} className="mt-5 max-w-sm">
+            <form onSubmit={bookTrip} className="space-y-4">
+              <Field label="Passenger name">
+                <input required value={customerName} onChange={(event) => setCustomerName(event.target.value)} placeholder="Full name" className={inputClassName} />
+              </Field>
+              {booking.error ? <ErrorMessage message={booking.error.message} /> : null}
+              {booking.data ? <SuccessMessage message={`Ticket ${booking.data.ticketId} was issued.`} /> : null}
+              <button type="submit" disabled={booking.isPending} className={`${buttonClassName} w-full`}>
+                {booking.isPending ? 'Booking...' : 'Book ticket'}
+              </button>
+            </form>
+            {ticket.error ? <ErrorMessage message={ticket.error.message} /> : null}
+            {ticket.data ? <div className="mt-4"><TicketCard ticket={ticket.data} /></div> : null}
+          </Panel>
+        ) : null}
       </section>
     </div>
   );

@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import * as oracledb from 'oracledb';
 import { DatabaseService } from '../database/database.service';
 import { BookOnlineDto } from './dto/book-online.dto';
@@ -12,7 +12,7 @@ export class TicketsService {
 
     try {
       const result = await connection.execute(
-        'SELECT ticket_id, issued_at, customer_name, company_name, plate_no, origin, destination, fare_rwf, departure_time, cashier_name FROM vw_ticket_details ORDER BY issued_at DESC',
+        'SELECT ticket_id, issued_at, customer_name, company_name, plate_no, origin, destination, fare_rwf, departure_time, cashier_name, used_at FROM vw_ticket_details ORDER BY issued_at DESC',
         [],
         {
           outFormat: oracledb.OUT_FORMAT_OBJECT,
@@ -23,6 +23,47 @@ export class TicketsService {
     } finally {
       await connection.close();
     }
+  }
+
+  async findOne(ticketId: string) {
+    if (!/^\d{18}$/.test(ticketId)) {
+      throw new NotFoundException('No ticket has that number.');
+    }
+    const connection = await this.database.getConnection();
+
+    try {
+      const result = await connection.execute(
+        'SELECT ticket_id, issued_at, customer_name, company_name, plate_no, origin, destination, fare_rwf, departure_time, cashier_name, used_at FROM vw_ticket_details WHERE ticket_id = TO_NUMBER(:ticketId)',
+        { ticketId },
+        {
+          outFormat: oracledb.OUT_FORMAT_OBJECT,
+          fetchInfo: { TICKET_ID: { type: oracledb.STRING } },
+        },
+      );
+      const ticket = result.rows?.[0];
+      if (!ticket) {
+        throw new NotFoundException('No ticket has that number.');
+      }
+      return ticket;
+    } finally {
+      await connection.close();
+    }
+  }
+
+  async use(ticketId: string) {
+    await this.findOne(ticketId);
+    const connection = await this.database.getConnection();
+
+    try {
+      await connection.execute(
+        'BEGIN sp_use_ticket(TO_NUMBER(:ticketId)); END;',
+        { ticketId },
+        { autoCommit: true },
+      );
+    } finally {
+      await connection.close();
+    }
+    return this.findOne(ticketId);
   }
 
   async bookOnline(body: BookOnlineDto) {

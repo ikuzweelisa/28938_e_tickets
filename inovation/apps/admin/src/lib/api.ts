@@ -1,3 +1,5 @@
+import type { TicketDetail } from '@eticket/ui';
+
 const API_URL = import.meta.env.VITE_API_URL ?? '/api';
 
 export interface RouteFare {
@@ -27,24 +29,6 @@ export interface TripSearchResult {
   SEATS_LEFT: number;
 }
 
-export interface TicketDetail {
-  TICKET_ID: string;
-  ISSUED_AT: string;
-  CUSTOMER_NAME: string;
-  COMPANY_NAME: string;
-  PLATE_NO: string;
-  ORIGIN: string;
-  DESTINATION: string;
-  FARE_RWF: number;
-  DEPARTURE_TIME: string;
-  CASHIER_NAME: string;
-}
-
-export interface Company {
-  COMPANY_ID: number;
-  COMPANY_NAME: string;
-}
-
 export interface Bus {
   BUS_ID: number;
   PLATE_NO: string;
@@ -61,6 +45,11 @@ export interface BusType {
   SEATS: number;
 }
 
+export interface Company {
+  COMPANY_ID: number;
+  COMPANY_NAME: string;
+}
+
 export interface AuditLogEntry {
   AUDIT_ID: number;
   DB_USER: string;
@@ -69,10 +58,10 @@ export interface AuditLogEntry {
   MODULE: string | null;
   ACTION_TIME: string;
   RULE_DATE: string;
-  SIMULATED: 'Y' | 'N';
+  SIMULATED: string;
   TABLE_NAME: string;
   OPERATION: string;
-  RESULT: 'ALLOWED' | 'DENIED';
+  RESULT: string;
   REASON: string | null;
 }
 
@@ -116,6 +105,9 @@ export const api = {
   busTypes: () => request<BusType[]>('/buses/types'),
   companies: () => request<Company[]>('/companies'),
   auditLogs: () => request<AuditLogEntry[]>('/audit-logs'),
+  ticket: (ticketId: string) => request<TicketDetail>(`/tickets/${ticketId}`),
+  useTicket: (ticketId: string) =>
+    request<TicketDetail>(`/tickets/${encodeURIComponent(ticketId)}/use`, { method: 'POST' }),
   createTrip: (body: { busId: number; routeId: number; departureTime: string }) =>
     request<{ tripId: number }>('/trips', {
       method: 'POST',

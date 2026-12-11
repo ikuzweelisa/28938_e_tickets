@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom';
-import { Building2, BusFront, ChartNoAxesColumn, Map, ShieldCheck, Tickets } from 'lucide-react';
+import { Building2, BusFront, ChartNoAxesColumn, Map, ScanLine, ShieldCheck, Tickets } from 'lucide-react';
 import { cn } from '../../lib/cn';
 
 const navData = [
@@ -7,6 +7,7 @@ const navData = [
   { title: 'Routes', url: '/routes', icon: Map },
   { title: 'Trips', url: '/trips', icon: BusFront },
   { title: 'Tickets', url: '/tickets', icon: Tickets },
+  { title: 'Scan ticket', url: '/scan', icon: ScanLine },
   { title: 'Buses', url: '/buses', icon: BusFront },
   { title: 'Companies', url: '/companies', icon: Building2 },
   { title: 'Audit log', url: '/audit-logs', icon: ShieldCheck },

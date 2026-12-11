@@ -18,6 +18,8 @@ SELECT SYS_CONTEXT('USERENV','CON_NAME') AS pdb, USER AS username, SYSDATE AS ru
 @@procedures/09_sp_sell_ticket.sql
 @@procedures/10_sp_cancel_ticket.sql
 @@procedures/11_sp_reschedule_ticket.sql
+@@procedures/18_sp_book_online.sql
+@@procedures/19_sp_use_ticket.sql
 @@packages/12_pkg_ticketing_spec.sql
 @@packages/13_pkg_ticketing_body.sql
 @@14_compile_check.sql

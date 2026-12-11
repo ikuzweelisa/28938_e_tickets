@@ -1,15 +1,22 @@
 import { useState, type FormEvent } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, Ticket } from 'lucide-react';
-import { Field, InfoMessage, PageHeader, Panel, buttonClassName, inputClassName } from '@eticket/ui';
+import { ErrorMessage, Field, LoadingMessage, PageHeader, Panel, TicketCard, buttonClassName, inputClassName } from '@eticket/ui';
+import { api } from '../api';
 
 export default function FindTicketPage() {
   const [ticketNumber, setTicketNumber] = useState('');
-  const [searchStarted, setSearchStarted] = useState(false);
+  const [searchId, setSearchId] = useState<string | null>(null);
+  const ticket = useQuery({
+    queryKey: ['ticket', searchId],
+    queryFn: () => api.ticket(searchId!),
+    enabled: searchId !== null,
+  });
 
   function findTicket(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setSearchStarted(true);
+    setSearchId(ticketNumber.trim());
   }
 
   return (
@@ -43,12 +50,12 @@ export default function FindTicketPage() {
             </span>
           </Field>
 
-          {searchStarted ? (
-            <InfoMessage message="Ticket lookup is not connected yet. No ticket records have been searched." />
-          ) : null}
+          {ticket.error ? <ErrorMessage message={ticket.error.message} /> : null}
+          {ticket.isLoading ? <LoadingMessage>Looking for your ticket...</LoadingMessage> : null}
 
           <button type="submit" className={buttonClassName}>Find ticket</button>
         </form>
+        {ticket.data ? <div className="mt-5 max-w-sm"><TicketCard ticket={ticket.data} /></div> : null}
       </Panel>
     </div>
   );

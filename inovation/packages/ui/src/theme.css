@@ -20,14 +20,14 @@
   --foreground: 0 0% 100%;
   --card: 0 0% 3.5%;
   --card-foreground: 0 0% 100%;
-  --primary: 158 88% 46%;
-  --primary-foreground: 160 70% 8%;
+  --primary: 205 95% 54%;
+  --primary-foreground: 215 70% 8%;
   --muted: 0 0% 11.3%;
   --muted-foreground: 0 0% 64.5%;
   --accent: 0 0% 19.9%;
   --accent-foreground: 0 0% 100%;
   --border: 0 0% 14.1%;
-  --ring: 158 84% 45%;
+  --ring: 205 92% 52%;
 }
 
 @layer base {

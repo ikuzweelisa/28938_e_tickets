@@ -48,6 +48,7 @@ CREATE TABLE ticket (
   customer_name  VARCHAR2(40) CONSTRAINT nn_ticket_customer_name NOT NULL,
   trip_id        NUMBER(10)   CONSTRAINT nn_ticket_trip_id NOT NULL,
   cashier_id     NUMBER(10)                       -- optional: 11 raw tickets have no cashier
+  ,used_at       DATE                             -- set when the ticket is scanned
 ) TABLESPACE busticket_data;
 
 SELECT table_name, tablespace_name FROM user_tables

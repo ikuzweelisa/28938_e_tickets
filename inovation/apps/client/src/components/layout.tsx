@@ -50,12 +50,6 @@ function Sidebar() {
       <div className="min-h-0 flex-1 overflow-auto">
         <Navigation />
       </div>
-      <div className="p-3">
-        <div className="border border-border bg-background px-3 py-3">
-          <p className="text-xs font-medium text-foreground">Intercity bus ticketing</p>
-          <p className="mt-1 text-xs text-muted-foreground">Passenger portal</p>
-        </div>
-      </div>
     </aside>
   );
 }

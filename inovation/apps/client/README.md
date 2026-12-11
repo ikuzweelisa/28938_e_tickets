@@ -8,10 +8,12 @@ From `inovation/`:
 
 ```bash
 pnpm install
+cp apps/client/.env.example apps/client/.env
+pnpm dev:api
 pnpm dev:client
 ```
 
-This UI-only milestone does not call the API and contains no sample trips or ticket records. Search and lookup forms show a clear not-connected state until live API integration is added.
+Run the API and the client in separate terminals. Passengers can search trips, book a ticket, find it by number, and download it as a PDF with a QR code.
 
 ## Build
 

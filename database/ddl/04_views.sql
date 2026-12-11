@@ -14,7 +14,8 @@ SELECT tk.ticket_id,
        r.destination,
        r.fare                                       AS fare_rwf,
        t.departure_time,
-       NVL(ca.cashier_name, '(not recorded)')       AS cashier_name
+       NVL(ca.cashier_name, '(not recorded)')       AS cashier_name,
+       tk.used_at
   FROM ticket tk
   JOIN trip    t  ON t.trip_id      = tk.trip_id
   JOIN bus     b  ON b.bus_id       = t.bus_id

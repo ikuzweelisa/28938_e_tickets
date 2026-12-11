@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, formatDateTime, formatFare } from '../lib/api';
-import { EmptyMessage, ErrorMessage, Field, LoadingMessage, PageHeader, Panel, SuccessMessage, buttonClassName, inputClassName } from '@eticket/ui';
+import { EmptyMessage, ErrorMessage, Field, LoadingMessage, PageHeader, Panel, SuccessMessage, TicketCard, buttonClassName, inputClassName } from '@eticket/ui';
 
 export default function TicketsPage() {
   const queryClient = useQueryClient();
@@ -10,6 +10,11 @@ export default function TicketsPage() {
   const [tripId, setTripId] = useState('');
   const [customerName, setCustomerName] = useState('');
   const [ticketId, setTicketId] = useState<string | null>(null);
+  const selected = useQuery({
+    queryKey: ['ticket', ticketId],
+    queryFn: () => api.ticket(ticketId!),
+    enabled: ticketId !== null,
+  });
   const booking = useMutation({
     mutationFn: api.bookOnline,
     onSuccess: async (result) => {
@@ -26,6 +31,7 @@ export default function TicketsPage() {
   function submitBooking(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setTicketId(null);
+    booking.reset();
     booking.mutate({ tripId: Number(tripId), customerName: customerName.trim() });
   }
 
@@ -43,7 +49,9 @@ export default function TicketsPage() {
                 <thead className="text-xs text-muted-foreground"><tr className="border-b border-border"><th className="pb-3 pr-4 font-medium">Ticket</th><th className="pb-3 pr-4 font-medium">Passenger</th><th className="pb-3 pr-4 font-medium">Route</th><th className="pb-3 pr-4 font-medium">Departure</th><th className="pb-3 text-right font-medium">Fare (RWF)</th></tr></thead>
                 <tbody>{tickets.data.map((ticket) => (
                   <tr key={ticket.TICKET_ID} className="border-b border-border last:border-0">
-                    <td className="py-3 pr-4 font-mono text-xs text-primary">{ticket.TICKET_ID}</td>
+                    <td className="py-3 pr-4">
+                      <button type="button" onClick={() => setTicketId(ticket.TICKET_ID)} className="font-mono text-xs text-primary underline">{ticket.TICKET_ID}</button>
+                    </td>
                     <td className="py-3 pr-4 text-foreground">{ticket.CUSTOMER_NAME}</td>
                     <td className="py-3 pr-4">{ticket.ORIGIN} to {ticket.DESTINATION}</td>
                     <td className="py-3 pr-4 text-muted-foreground">{formatDateTime(ticket.DEPARTURE_TIME)}</td>
@@ -55,6 +63,7 @@ export default function TicketsPage() {
           ) : null}
         </Panel>
 
+        <div className="space-y-5">
         <Panel title="Book online" description="The database decides whether the booking can be completed.">
           <form onSubmit={submitBooking} className="space-y-4">
             <Field label="Passenger name">
@@ -68,13 +77,21 @@ export default function TicketsPage() {
             </Field>
             {trips.error ? <ErrorMessage message={trips.error.message} /> : null}
             {booking.error ? <ErrorMessage message={booking.error.message} /> : null}
-            {ticketId ? <SuccessMessage message={`Ticket ${ticketId} was issued.`} /> : null}
+            {booking.data ? <SuccessMessage message={`Ticket ${booking.data.ticketId} was issued.`} /> : null}
             {trips.data?.length === 0 ? <EmptyMessage>No trips are available for booking.</EmptyMessage> : null}
             <button type="submit" disabled={booking.isPending || !trips.data?.length} className={`${buttonClassName} w-full`}>
               {booking.isPending ? 'Booking...' : 'Book ticket'}
             </button>
           </form>
         </Panel>
+        {ticketId ? (
+          <Panel title="Ticket" description="Select a ticket number in the table to view it.">
+            {selected.error ? <ErrorMessage message={selected.error.message} /> : null}
+            {selected.isLoading ? <LoadingMessage /> : null}
+            {selected.data ? <TicketCard ticket={selected.data} /> : null}
+          </Panel>
+        ) : null}
+        </div>
       </div>
     </div>
   );

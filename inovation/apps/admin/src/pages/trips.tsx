@@ -1,14 +1,16 @@
 import { useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, formatDateTime, formatFare } from '../lib/api';
-import { EmptyMessage, ErrorMessage, Field, LoadingMessage, PageHeader, Panel, SuccessMessage, buttonClassName, inputClassName, secondaryButtonClassName } from '@eticket/ui';
+import { EmptyMessage, ErrorMessage, Field, LoadingMessage, LocationSelect, PageHeader, Panel, SuccessMessage, buttonClassName, getRouteLocations, inputClassName, secondaryButtonClassName } from '@eticket/ui';
 
 export default function TripsPage() {
   const queryClient = useQueryClient();
   const trips = useQuery({ queryKey: ['trips'], queryFn: api.trips });
   const routes = useQuery({ queryKey: ['routes'], queryFn: api.routes });
+  const buses = useQuery({ queryKey: ['buses'], queryFn: api.buses });
   const [origin, setOrigin] = useState('');
   const [destination, setDestination] = useState('');
+  const { origins, destinations } = getRouteLocations(routes.data, origin);
   const [sortBy, setSortBy] = useState('DEPARTURE');
   const [search, setSearch] = useState<{ origin: string; destination: string; sortBy: string } | null>(null);
   const searchResults = useQuery({
@@ -30,6 +32,13 @@ export default function TripsPage() {
       await queryClient.invalidateQueries({ queryKey: ['trips'] });
     },
   });
+
+  function handleOriginChange(nextOrigin: string) {
+    setOrigin(nextOrigin);
+    if (destination && !getRouteLocations(routes.data, nextOrigin).destinations.includes(destination)) {
+      setDestination('');
+    }
+  }
 
   function submitSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -58,10 +67,24 @@ export default function TripsPage() {
           <Panel title="Find a departure" description="Search uses the database trip search function.">
             <form onSubmit={submitSearch} className="grid gap-3 sm:grid-cols-2 xl:grid-cols-[1fr_1fr_150px_auto] xl:items-end">
               <Field label="Origin">
-                <input required value={origin} onChange={(event) => setOrigin(event.target.value)} placeholder="Kigali" className={inputClassName} />
+                <LocationSelect
+                  required
+                  value={origin}
+                  onChange={handleOriginChange}
+                  options={origins}
+                  loading={routes.isLoading}
+                  placeholder="Select origin"
+                />
               </Field>
               <Field label="Destination">
-                <input required value={destination} onChange={(event) => setDestination(event.target.value)} placeholder="Huye" className={inputClassName} />
+                <LocationSelect
+                  required
+                  value={destination}
+                  onChange={setDestination}
+                  options={destinations}
+                  loading={routes.isLoading}
+                  placeholder="Select destination"
+                />
               </Field>
               <Field label="Sort by">
                 <select value={sortBy} onChange={(event) => setSortBy(event.target.value)} className={inputClassName}>
@@ -103,8 +126,15 @@ export default function TripsPage() {
 
         <Panel title="Schedule a trip" description="The database validates the bus, route, departure time, and scheduling rules.">
           <form onSubmit={submitTrip} className="space-y-4">
-            <Field label="Bus ID">
-              <input required type="number" min="1" step="1" value={busId} onChange={(event) => setBusId(event.target.value)} placeholder="Enter a registered bus ID" className={inputClassName} />
+            <Field label="Bus">
+              <select required value={busId} onChange={(event) => setBusId(event.target.value)} className={inputClassName}>
+                <option value="">{buses.isLoading ? 'Loading buses...' : 'Select a bus'}</option>
+                {buses.data?.map((bus) => (
+                  <option key={bus.BUS_ID} value={bus.BUS_ID}>
+                    {bus.PLATE_NO} · {bus.COMPANY_NAME} ({bus.SEATS} seats)
+                  </option>
+                ))}
+              </select>
             </Field>
             <Field label="Route">
               <select required value={routeId} onChange={(event) => setRouteId(event.target.value)} className={inputClassName}>
@@ -115,10 +145,11 @@ export default function TripsPage() {
             <Field label="Departure time">
               <input required type="datetime-local" value={departureTime} onChange={(event) => setDepartureTime(event.target.value)} className={inputClassName} />
             </Field>
+            {buses.error ? <ErrorMessage message={buses.error.message} /> : null}
             {routes.error ? <ErrorMessage message={routes.error.message} /> : null}
             {createTrip.error ? <ErrorMessage message={createTrip.error.message} /> : null}
             {createdTripId !== null ? <SuccessMessage message={`Trip ${createdTripId} was scheduled.`} /> : null}
-            <button type="submit" disabled={createTrip.isPending || !routes.data?.length} className={`${buttonClassName} w-full`}>
+            <button type="submit" disabled={createTrip.isPending || !routes.data?.length || !buses.data?.length} className={`${buttonClassName} w-full`}>
               {createTrip.isPending ? 'Scheduling...' : 'Schedule trip'}
             </button>
           </form>

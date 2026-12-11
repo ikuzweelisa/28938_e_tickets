@@ -6,9 +6,9 @@
 
 ## Problem and objectives
 
-**Problem.** Intercity bus companies at stations such as Nyabugogo sell most tickets at the counter on paper or in spreadsheets. A cashier cannot see how many seats are left, so a trip can be oversold. Managers cannot see revenue per route or per day without counting by hand. Nobody can tell who changed a record or when. Passengers queue at the station only to learn that their bus is full.
+**Problem.** Booking a seat on a bus that operates outside Kigali is still analog. Passengers must go to the station to buy a paper ticket. They cannot see whether seats are left, so they may queue for a bus that is full. Bus companies count sales by hand, so they cannot see revenue per route, and nobody can trace who changed a record. This costs passengers time and money, and gives companies unreliable data.
 
-**Main objective.** Build an Oracle database that records every intercity ticket sale, prevents overbooking, reports revenue, and audits every change.
+**Main objective.** Digitalize ticket booking for buses that operate outside Kigali, so a passenger can find a trip, book seats and receive an e-ticket without going to the station first.
 
 **Specific objectives.**
 

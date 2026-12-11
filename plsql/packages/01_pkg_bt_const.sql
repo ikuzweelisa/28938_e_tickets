@@ -31,6 +31,7 @@ CREATE OR REPLACE PACKAGE pkg_bt_const AUTHID DEFINER AS
   c_err_route_not_found  CONSTANT PLS_INTEGER := -20013;
   c_err_trip_mismatch    CONSTANT PLS_INTEGER := -20014;
   c_err_trip_busy        CONSTANT PLS_INTEGER := -20015;
+  c_err_ticket_used      CONSTANT PLS_INTEGER := -20016;
   c_err_unexpected       CONSTANT PLS_INTEGER := -20099;
 
   -- ---------- User-defined exceptions bound to the codes above ----------

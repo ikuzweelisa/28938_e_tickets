@@ -186,6 +186,16 @@ export default function BusesPage() {
                   ))}
                 </select>
               </Field>
+              {busTypes.error ? (
+                <div className="sm:col-span-2">
+                  <ErrorMessage message={busTypes.error.message} />
+                </div>
+              ) : null}
+              {companies.error ? (
+                <div className="sm:col-span-2">
+                  <ErrorMessage message={companies.error.message} />
+                </div>
+              ) : null}
               {createBus.error ? (
                 <div className="sm:col-span-2">
                   <ErrorMessage message={createBus.error.message} />

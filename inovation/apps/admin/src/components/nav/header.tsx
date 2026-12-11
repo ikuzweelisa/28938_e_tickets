@@ -7,7 +7,10 @@ const pageNames: Record<string, string> = {
   '/routes': 'Routes',
   '/trips': 'Trips',
   '/tickets': 'Tickets',
+  '/scan': 'Scan ticket',
   '/buses': 'Buses',
+  '/companies': 'Companies',
+  '/audit-logs': 'Audit log',
 };
 
 export function Header() {
@@ -24,7 +27,7 @@ export function Header() {
       </div>
       <div className="flex items-center gap-2 text-xs text-muted-foreground">
         <CalendarDays className="size-4" aria-hidden="true" />
-        <span>{new Intl.DateTimeFormat('en-RW', { dateStyle: 'medium' }).format(new Date())}</span>
+        <span>{new Intl.DateTimeFormat('en-RW', { dateStyle: 'long' }).format(new Date())}</span>
       </div>
     </header>
   );
