@@ -1,0 +1,13 @@
+{
+  "name": "eticket-innovation",
+  "private": true,
+  "scripts": {
+    "dev:api": "pnpm --filter @eticket/api start:dev",
+    "build:api": "pnpm --filter @eticket/api build",
+    "start:api": "pnpm --filter @eticket/api start:prod",
+    "dev:admin": "pnpm --filter @eticket/admin dev",
+    "build:admin": "pnpm --filter @eticket/admin build",
+    "dev:client": "pnpm --filter @eticket/client dev",
+    "build:client": "pnpm --filter @eticket/client build"
+  }
+}

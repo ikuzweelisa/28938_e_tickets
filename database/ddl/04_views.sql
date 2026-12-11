@@ -57,4 +57,30 @@ SELECT route_id, origin, destination, fare AS fare_rwf
   FROM route
   WITH READ ONLY;
 
+CREATE OR REPLACE VIEW vw_companies AS
+SELECT company_id,
+       company_name
+  FROM company
+  WITH READ ONLY;
+
+CREATE OR REPLACE VIEW vw_buses AS
+SELECT b.bus_id,
+       b.plate_no,
+       b.bus_type_id,
+       bt.type_name,
+       bt.seats,
+       b.company_id,
+       co.company_name
+  FROM bus b
+  JOIN bus_type bt ON bt.bus_type_id = b.bus_type_id
+  JOIN company  co ON co.company_id  = b.company_id
+  WITH READ ONLY;
+
+CREATE OR REPLACE VIEW vw_bus_types AS
+SELECT bus_type_id,
+       type_name,
+       seats
+  FROM bus_type
+  WITH READ ONLY;
+
 SELECT view_name, read_only FROM user_views WHERE view_name LIKE 'VW\_%' ESCAPE '\' ORDER BY view_name;

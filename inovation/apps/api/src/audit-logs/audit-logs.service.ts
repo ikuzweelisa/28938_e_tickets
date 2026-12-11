@@ -1,6 +1,6 @@
-import { Injectable } from '@nestjs/common';
-import * as oracledb from 'oracledb';
-import { DatabaseService } from '../database/database.service';
+import { Injectable } from "@nestjs/common";
+import * as oracledb from "oracledb";
+import { DatabaseService } from "../database/database.service";
 
 @Injectable()
 export class AuditLogsService {
@@ -11,7 +11,7 @@ export class AuditLogsService {
 
     try {
       const result = await connection.execute(
-        'SELECT audit_id, db_user, os_user, client_host, module, action_time, rule_date, simulated, table_name, operation, result, reason FROM vw_audit_log ORDER BY action_time DESC, audit_id DESC',
+        "SELECT audit_id, db_user, os_user, client_host, module, action_time, rule_date, simulated, table_name, operation, result, reason FROM vw_audit_log ORDER BY action_time DESC, audit_id DESC",
         [],
         { outFormat: oracledb.OUT_FORMAT_OBJECT },
       );

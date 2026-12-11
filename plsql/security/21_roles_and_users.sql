@@ -77,9 +77,7 @@ GRANT CREATE SESSION TO bt_cashier, bt_manager, bt_auditor, bt_guest;
 GRANT bt_cashier_role TO bt_cashier;
 GRANT bt_manager_role TO bt_manager;
 GRANT bt_auditor_role TO bt_auditor;
--- bt_guest: CREATE SESSION only, used to prove an account without privileges is blocked
 
--- ---------- evidence ----------
 COLUMN grantee    FORMAT A16
 COLUMN privilege  FORMAT A10
 COLUMN table_name FORMAT A24

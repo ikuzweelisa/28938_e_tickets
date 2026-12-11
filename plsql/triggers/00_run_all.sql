@@ -22,4 +22,5 @@ SET ECHO ON
 @@14_trg_ticket_compound.sql
 @@15_trg_audit_log_protect.sql
 @@16_vw_upcoming_holidays.sql
+@@18_vw_audit_log.sql
 @@17_compile_check.sql
