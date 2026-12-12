@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, Ticket } from 'lucide-react';
-import { ErrorMessage, Field, LoadingMessage, PageHeader, Panel, TicketCard, buttonClassName, inputClassName } from '@eticket/ui';
+import { ErrorMessage, Field, LoadingMessage, PageHeader, Panel, RefreshButton, TicketCard, buttonClassName, inputClassName } from '@eticket/ui';
 import { api } from '../api';
 
 export default function FindTicketPage() {
@@ -26,10 +26,17 @@ export default function FindTicketPage() {
         title="Find my ticket"
         description="Look up a booking with the ticket number you received."
         action={(
-          <Link to="/" className="inline-flex h-10 items-center gap-2 border border-border bg-background px-4 text-sm font-medium text-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
-            <ArrowLeft className="size-4" aria-hidden="true" />
-            Book a trip
-          </Link>
+          <div className="flex flex-wrap items-center gap-2">
+            <RefreshButton
+              onClick={() => void ticket.refetch()}
+              refreshing={ticket.isFetching}
+              disabled={searchId === null}
+            />
+            <Link to="/" className="inline-flex h-10 items-center gap-2 border border-border bg-background px-4 text-sm font-medium text-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+              <ArrowLeft className="size-4" aria-hidden="true" />
+              Book a trip
+            </Link>
+          </div>
         )}
       />
 

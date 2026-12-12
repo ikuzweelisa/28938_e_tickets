@@ -9,6 +9,17 @@ export interface RouteFare {
   FARE_RWF: number;
 }
 
+export interface TripLoad {
+  TRIP_ID: number;
+  DEPARTURE_TIME: string;
+  PLATE_NO: string;
+  ROUTE_NAME: string;
+  SEATS: number;
+  TICKETS_SOLD: number;
+  SEATS_LEFT: number;
+  LOAD_PERCENT: number;
+}
+
 export interface TripSearchResult {
   TRIP_ID: number;
   ORIGIN: string;
@@ -34,6 +45,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
 export const api = {
   routes: () => request<RouteFare[]>('/routes'),
+  trips: () => request<TripLoad[]>('/trips'),
   searchTrips: (origin: string, destination: string) =>
     request<TripSearchResult[]>(`/trips/search?${new URLSearchParams({ origin, destination })}`),
   ticket: (ticketId: string) => request<TicketDetail>(`/tickets/${encodeURIComponent(ticketId)}`),

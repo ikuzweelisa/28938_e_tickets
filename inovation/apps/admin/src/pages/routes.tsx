@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
-import { EmptyMessage, ErrorMessage, LoadingMessage, PageHeader, Panel } from '@eticket/ui';
+import { EmptyMessage, ErrorMessage, LoadingMessage, PageHeader, Panel, RefreshButton } from '@eticket/ui';
 import { api, formatFare } from '../lib/api';
 
 export default function RoutesPage() {
@@ -13,9 +13,12 @@ export default function RoutesPage() {
         title="Routes"
         description="Route pairs and their current ticket fares."
         action={(
-          <Link to="/trips" className="inline-flex h-10 items-center gap-2 border border-border bg-background px-4 text-sm font-medium text-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
-            Browse trips <ArrowRight className="size-4" aria-hidden="true" />
-          </Link>
+          <div className="flex flex-wrap items-center gap-2">
+            <RefreshButton onClick={() => void routes.refetch()} refreshing={routes.isFetching} />
+            <Link to="/trips" className="inline-flex h-10 items-center gap-2 border border-border bg-background px-4 text-sm font-medium text-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+              Browse trips <ArrowRight className="size-4" aria-hidden="true" />
+            </Link>
+          </div>
         )}
       />
       {routes.error ? <div className="mb-5"><ErrorMessage message={routes.error.message} /></div> : null}

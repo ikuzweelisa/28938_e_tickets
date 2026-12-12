@@ -30,9 +30,10 @@ export class OracleExceptionFilter implements ExceptionFilter {
       .find((line) => /^ORA-\d{5}:/.test(line) && !line.startsWith('ORA-06512:'));
 
     if (oracleMessage) {
+      const cleanMessage = oracleMessage.replace(/\bORA-\d{5}:\s*/g, '').trim();
       response.status(HttpStatus.BAD_REQUEST).json({
         statusCode: HttpStatus.BAD_REQUEST,
-        message: oracleMessage,
+        message: cleanMessage || 'Request could not be completed by the database.',
         path: request.url,
       });
       return;

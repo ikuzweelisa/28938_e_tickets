@@ -1,8 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { ArrowLeftRight, Search } from 'lucide-react';
-import { EmptyMessage, ErrorMessage, Field, LoadingMessage, LocationSelect, PageHeader, Panel, SuccessMessage, TicketCard, buttonClassName, getRouteLocations, inputClassName } from '@eticket/ui';
-import { api } from '../api';
+import { EmptyMessage, ErrorMessage, Field, LoadingMessage, LocationSelect, PageHeader, Panel, RefreshButton, TicketCard, buttonClassName, getRouteLocations, inputClassName, toast } from '@eticket/ui';
+import { api, type TripSearchResult } from '../api';
 
 function matches(departureTime: string, date: string, period: string) {
   const value = new Date(departureTime);
@@ -22,6 +22,11 @@ export default function BookTripPage() {
   const [customerName, setCustomerName] = useState('');
   const routes = useQuery({ queryKey: ['routes'], queryFn: api.routes });
   const { origins, destinations } = getRouteLocations(routes.data, origin);
+  const defaultTrips = useQuery({
+    queryKey: ['trips'],
+    queryFn: api.trips,
+    enabled: search === null,
+  });
   const trips = useQuery({
     queryKey: ['trip-search', search?.origin, search?.destination],
     queryFn: () => api.searchTrips(search!.origin, search!.destination),
@@ -29,9 +34,14 @@ export default function BookTripPage() {
   });
   const booking = useMutation({
     mutationFn: api.bookOnline,
-    onSuccess: () => {
+    onSuccess: (result) => {
+      toast.success(`Ticket ${result.ticketId} was issued.`);
       setCustomerName('');
+      void defaultTrips.refetch();
       void trips.refetch();
+    },
+    onError: (error: Error) => {
+      toast.error(error.message);
     },
   });
   const ticket = useQuery({
@@ -39,7 +49,37 @@ export default function BookTripPage() {
     queryFn: () => api.ticket(booking.data!.ticketId),
     enabled: booking.data !== undefined,
   });
-  const results = search ? trips.data?.filter((trip) => matches(trip.DEPARTURE_TIME, search.date, search.period)) : undefined;
+
+  const routeByName: Record<string, { origin: string; destination: string; fare: number }> = {};
+  for (const route of routes.data ?? []) {
+    routeByName[`${route.ORIGIN} - ${route.DESTINATION}`] = {
+      origin: route.ORIGIN,
+      destination: route.DESTINATION,
+      fare: route.FARE_RWF,
+    };
+  }
+
+  const now = Date.now();
+  const defaultResults: TripSearchResult[] | undefined = defaultTrips.data
+    ?.filter((trip) => trip.SEATS_LEFT > 0 && new Date(trip.DEPARTURE_TIME).getTime() > now)
+    .map((trip) => {
+      const matched = routeByName[trip.ROUTE_NAME];
+      const [fallbackOrigin = trip.ROUTE_NAME, fallbackDestination = ''] = trip.ROUTE_NAME.split(' - ');
+      return {
+        TRIP_ID: trip.TRIP_ID,
+        ORIGIN: matched?.origin ?? fallbackOrigin,
+        DESTINATION: matched?.destination ?? fallbackDestination,
+        DEPARTURE_TIME: trip.DEPARTURE_TIME,
+        FARE: matched?.fare ?? 0,
+        SEATS_LEFT: trip.SEATS_LEFT,
+      };
+    });
+
+  const results = search
+    ? trips.data?.filter((trip) => matches(trip.DEPARTURE_TIME, search.date, search.period))
+    : defaultResults;
+  const activeError = search ? trips.error : defaultTrips.error;
+  const isLoadingTrips = search ? trips.isLoading : defaultTrips.isLoading;
 
   function searchTrips(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -74,6 +114,17 @@ export default function BookTripPage() {
         eyebrow="Passenger portal"
         title="Where are you headed?"
         description="Search intercity departures and choose a trip that works for you."
+        action={(
+          <RefreshButton
+            onClick={() =>
+              void Promise.all([
+                routes.refetch(),
+                search ? trips.refetch() : defaultTrips.refetch(),
+              ])
+            }
+            refreshing={routes.isFetching || (search ? trips.isFetching : defaultTrips.isFetching)}
+          />
+        )}
       />
 
       <Panel title="Find your trip" description="Choose your route and travel date to see available departures.">
@@ -139,10 +190,13 @@ export default function BookTripPage() {
           <p className="text-sm text-muted-foreground">Live departures only</p>
         </div>
 
-        {search === null ? <EmptyMessage>Enter your route and travel date to search for current departures.</EmptyMessage> : null}
-        {trips.error ? <ErrorMessage message={trips.error.message} /> : null}
-        {trips.isLoading ? <LoadingMessage>Searching trips...</LoadingMessage> : null}
-        {results?.length === 0 ? <EmptyMessage>No departures match that route and date.</EmptyMessage> : null}
+        {activeError ? <ErrorMessage message={activeError.message} /> : null}
+        {isLoadingTrips ? <LoadingMessage>Loading available trips...</LoadingMessage> : null}
+        {!isLoadingTrips && results?.length === 0 ? (
+          <EmptyMessage>
+            {search ? 'No departures match that route and date.' : 'No upcoming departures are available right now.'}
+          </EmptyMessage>
+        ) : null}
 
         <ul className="space-y-2">
           {results?.map((trip) => (
@@ -164,8 +218,6 @@ export default function BookTripPage() {
               <Field label="Passenger name">
                 <input required value={customerName} onChange={(event) => setCustomerName(event.target.value)} placeholder="Full name" className={inputClassName} />
               </Field>
-              {booking.error ? <ErrorMessage message={booking.error.message} /> : null}
-              {booking.data ? <SuccessMessage message={`Ticket ${booking.data.ticketId} was issued.`} /> : null}
               <button type="submit" disabled={booking.isPending} className={`${buttonClassName} w-full`}>
                 {booking.isPending ? 'Booking...' : 'Book ticket'}
               </button>

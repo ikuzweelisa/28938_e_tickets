@@ -26,20 +26,33 @@ function ticketRows(ticket: TicketDetail): [string, string][] {
     ['Company', ticket.COMPANY_NAME],
     ['Bus', ticket.PLATE_NO],
     ['Fare', `${new Intl.NumberFormat('en-RW').format(ticket.FARE_RWF)} RWF`],
-    ['Status', ticket.USED_AT ? `Used on ${dateTime.format(new Date(ticket.USED_AT))}` : 'Not used'],
   ];
 }
 
-function downloadPdf(ticket: TicketDetail, qrCode: string) {
+async function downloadPdf(ticket: TicketDetail, qrCode: string) {
   const pdf = new jsPDF({ format: 'a6' });
-  pdf.setFontSize(16);
-  pdf.text('E-ticket', 10, 14);
+
+  try {
+    const logoResponse = await fetch('/logo_light.png');
+    if (logoResponse.ok) {
+      const logoBlob = await logoResponse.blob();
+      const logoUrl = URL.createObjectURL(logoBlob);
+      try {
+        await pdf.addImage(logoUrl, 'PNG', 10, 6, 40, 35);
+      } finally {
+        URL.revokeObjectURL(logoUrl);
+      }
+    }
+  } catch {
+    // Continue generating the ticket without the logo if it cannot be loaded.
+  }
+
   pdf.setFontSize(10);
   ticketRows(ticket).forEach(([label, value], index) => {
-    pdf.text(`${label}: ${value}`, 10, 26 + index * 7);
+    pdf.text(`${label}: ${value}`, 10, 44 + index * 7);
   });
-  pdf.addImage(qrCode, 'PNG', 27, 76, 50, 50);
-  pdf.text(ticket.TICKET_ID, 52, 128, { align: 'center' });
+  pdf.addImage(qrCode, 'PNG', 27, 94, 50, 50);
+  pdf.text(ticket.TICKET_ID, 52, 146, { align: 'center' });
   pdf.save(`ticket-${ticket.TICKET_ID}.pdf`);
 }
 
@@ -58,6 +71,15 @@ export function TicketCard({ ticket }: { ticket: TicketDetail }) {
 
   return (
     <div className="space-y-4 border border-border bg-background p-4 text-sm">
+      <div className="flex h-20 items-center border-b border-border pb-3">
+        <div className="flex h-full w-40 items-center bg-white px-2">
+          <img
+            src="/logo_light.png"
+            alt="E-ticket"
+            className="h-full w-full object-contain object-left"
+          />
+        </div>
+      </div>
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
         {ticketRows(ticket).map(([label, value]) => (
           <div key={label} className="contents">

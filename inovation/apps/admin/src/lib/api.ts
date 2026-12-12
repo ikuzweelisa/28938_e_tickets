@@ -118,6 +118,11 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(body),
     }),
+  createCompany: (body: { companyName: string }) =>
+    request<{ companyId: number }>('/companies', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
   bookOnline: (body: { tripId: number; customerName: string }) =>
     request<{ ticketId: string }>('/tickets/online', {
       method: 'POST',

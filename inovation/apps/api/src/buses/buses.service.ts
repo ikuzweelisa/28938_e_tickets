@@ -12,7 +12,7 @@ export class BusesService {
 
     try {
       const result = await connection.execute(
-        'SELECT bus_id, plate_no, bus_type_id, type_name, seats, company_id, company_name FROM vw_buses ORDER BY company_name, plate_no',
+        'SELECT bus_id, plate_no, bus_type_id, type_name, seats, company_id, company_name FROM vw_buses ORDER BY bus_id DESC',
         [],
         { outFormat: oracledb.OUT_FORMAT_OBJECT },
       );

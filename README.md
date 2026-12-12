@@ -164,15 +164,38 @@ Tools: NestJS, React, Vite, Tailwind CSS, node-oracledb. Details, setup and scre
 ## Repository structure
 
 ```
-README.md
-data/            raw/data.csv, dataset_card.md
-docs/            bussines-process/, design/, pipeline/, presentation/, phase6_report.pdf
-database/        setup/, ddl/, dml/, tests/
-plsql/           packages/, functions/, procedures/, analytics/, triggers/, security/
-queries/         view, join and index queries; audit log queries
-trace/           SQL Trace scripts and TKPROF output
-innovation/      apps/api, apps/admin, apps/web, README.md, screenshots/
-screenshots/     evidence showing the PDB name
+.
+├── data/
+│   ├── raw/               
+│   └── dataset_card.md      
+├── database/
+│   ├── setup/                
+│   ├── ddl/                  
+│   └── dml/                 
+├── plsql/
+│   ├── packages/             
+│   ├── functions/           
+│   ├── procedures/           
+│   ├── triggers/             
+│   ├── analytics/          
+│   ├── 00_install.sql       
+│   └── 06_install_phase6.sql 
+├── queries/                  
+├── trace/                  
+├── tests/                   
+├── innovation/
+│   ├── fittrack-web/        
+│   └── screenshots/         
+├── screenshots/           
+├── docs/
+│   ├── proposal/            
+│   ├── business_process/    
+│   ├── design/              
+│   ├── pipeline/           
+│   ├── research/            
+│   ├── phase6_report.pdf     
+│   └── presentation/         
+└── README.md
 ```
 
 ## References

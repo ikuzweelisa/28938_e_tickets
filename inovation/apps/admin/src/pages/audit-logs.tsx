@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { EmptyMessage, ErrorMessage, LoadingMessage, PageHeader, Panel } from '@eticket/ui';
+import { EmptyMessage, ErrorMessage, LoadingMessage, PageHeader, Panel, RefreshButton } from '@eticket/ui';
 import { api, formatDateTime } from '../lib/api';
 
 export default function AuditLogsPage() {
@@ -10,6 +10,7 @@ export default function AuditLogsPage() {
       <PageHeader
         title="Audit log"
         description="Database rule decisions and recorded DML attempts."
+        action={<RefreshButton onClick={() => void auditLogs.refetch()} refreshing={auditLogs.isFetching} />}
       />
       {auditLogs.error ? <div className="mb-5"><ErrorMessage message={auditLogs.error.message} /></div> : null}
       <Panel

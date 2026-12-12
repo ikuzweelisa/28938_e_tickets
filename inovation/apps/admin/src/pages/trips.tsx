@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Plus } from 'lucide-react';
 import { api, formatDateTime, formatFare } from '../lib/api';
-import { EmptyMessage, ErrorMessage, Field, LoadingMessage, LocationSelect, PageHeader, Panel, SuccessMessage, buttonClassName, getRouteLocations, inputClassName, secondaryButtonClassName } from '@eticket/ui';
+import { Dialog, EmptyMessage, ErrorMessage, Field, LoadingMessage, LocationSelect, PageHeader, Panel, RefreshButton, buttonClassName, getRouteLocations, inputClassName, secondaryButtonClassName, toast } from '@eticket/ui';
 
 export default function TripsPage() {
   const queryClient = useQueryClient();
@@ -18,20 +19,29 @@ export default function TripsPage() {
     queryFn: () => api.searchTrips(search!.origin, search!.destination, search!.sortBy),
     enabled: search !== null,
   });
+  const [dialogOpen, setDialogOpen] = useState(false);
   const [busId, setBusId] = useState('');
   const [routeId, setRouteId] = useState('');
   const [departureTime, setDepartureTime] = useState('');
-  const [createdTripId, setCreatedTripId] = useState<number | null>(null);
   const createTrip = useMutation({
     mutationFn: api.createTrip,
     onSuccess: async (result) => {
-      setCreatedTripId(result.tripId);
+      toast.success(`Trip ${result.tripId} was scheduled.`);
       setBusId('');
       setRouteId('');
       setDepartureTime('');
+      setDialogOpen(false);
       await queryClient.invalidateQueries({ queryKey: ['trips'] });
     },
+    onError: (error: Error) => {
+      toast.error(error.message);
+    },
   });
+
+  function openDialog() {
+    createTrip.reset();
+    setDialogOpen(true);
+  }
 
   function handleOriginChange(nextOrigin: string) {
     setOrigin(nextOrigin);
@@ -47,7 +57,6 @@ export default function TripsPage() {
 
   function submitTrip(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setCreatedTripId(null);
     createTrip.mutate({
       busId: Number(busId),
       routeId: Number(routeId),
@@ -60,11 +69,32 @@ export default function TripsPage() {
 
   return (
     <div>
-      <PageHeader title="Trips" description="Search departures, review capacity, and schedule a bus on a route." />
+      <PageHeader
+        title="Trips"
+        description="Search departures, review capacity, and schedule a bus on a route."
+        action={(
+          <div className="flex flex-wrap items-center gap-2">
+            <RefreshButton
+              onClick={() =>
+                void Promise.all([
+                  trips.refetch(),
+                  routes.refetch(),
+                  buses.refetch(),
+                  ...(search ? [searchResults.refetch()] : []),
+                ])
+              }
+              refreshing={trips.isFetching || routes.isFetching || buses.isFetching || searchResults.isFetching}
+            />
+            <button type="button" onClick={openDialog} className={buttonClassName}>
+              <Plus className="size-4" aria-hidden="true" />
+              Schedule a trip
+            </button>
+          </div>
+        )}
+      />
 
-      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.5fr)_minmax(280px,0.8fr)]">
-        <div className="space-y-5">
-          <Panel title="Find a departure" description="Search uses the database trip search function.">
+      <div className="space-y-5">
+        <Panel title="Find a departure" description="Search uses the database trip search function.">
             <form onSubmit={submitSearch} className="grid gap-3 sm:grid-cols-2 xl:grid-cols-[1fr_1fr_150px_auto] xl:items-end">
               <Field label="Origin">
                 <LocationSelect
@@ -122,39 +152,46 @@ export default function TripsPage() {
             ) : null}
             {search ? <button type="button" className={`${secondaryButtonClassName} mt-4`} onClick={() => setSearch(null)}>Show all trips</button> : null}
           </Panel>
-        </div>
+      </div>
 
-        <Panel title="Schedule a trip" description="The database validates the bus, route, departure time, and scheduling rules.">
-          <form onSubmit={submitTrip} className="space-y-4">
-            <Field label="Bus">
-              <select required value={busId} onChange={(event) => setBusId(event.target.value)} className={inputClassName}>
-                <option value="">{buses.isLoading ? 'Loading buses...' : 'Select a bus'}</option>
-                {buses.data?.map((bus) => (
-                  <option key={bus.BUS_ID} value={bus.BUS_ID}>
-                    {bus.PLATE_NO} · {bus.COMPANY_NAME} ({bus.SEATS} seats)
-                  </option>
-                ))}
-              </select>
-            </Field>
-            <Field label="Route">
-              <select required value={routeId} onChange={(event) => setRouteId(event.target.value)} className={inputClassName}>
-                <option value="">Select a route</option>
-                {routes.data?.map((route) => <option key={route.ROUTE_ID} value={route.ROUTE_ID}>{route.ORIGIN} to {route.DESTINATION} · {formatFare(route.FARE_RWF)} RWF</option>)}
-              </select>
-            </Field>
-            <Field label="Departure time">
-              <input required type="datetime-local" value={departureTime} onChange={(event) => setDepartureTime(event.target.value)} className={inputClassName} />
-            </Field>
-            {buses.error ? <ErrorMessage message={buses.error.message} /> : null}
-            {routes.error ? <ErrorMessage message={routes.error.message} /> : null}
-            {createTrip.error ? <ErrorMessage message={createTrip.error.message} /> : null}
-            {createdTripId !== null ? <SuccessMessage message={`Trip ${createdTripId} was scheduled.`} /> : null}
-            <button type="submit" disabled={createTrip.isPending || !routes.data?.length || !buses.data?.length} className={`${buttonClassName} w-full`}>
+      <Dialog
+        open={dialogOpen}
+        onClose={() => setDialogOpen(false)}
+        title="Schedule a trip"
+        description="The database validates the bus, route, departure time, and scheduling rules."
+      >
+        <form onSubmit={submitTrip} className="space-y-4 p-4">
+          <Field label="Bus">
+            <select required value={busId} onChange={(event) => setBusId(event.target.value)} className={inputClassName}>
+              <option value="">{buses.isLoading ? 'Loading buses...' : 'Select a bus'}</option>
+              {buses.data?.map((bus) => (
+                <option key={bus.BUS_ID} value={bus.BUS_ID}>
+                  {bus.PLATE_NO} · {bus.COMPANY_NAME} ({bus.SEATS} seats)
+                </option>
+              ))}
+            </select>
+          </Field>
+          <Field label="Route">
+            <select required value={routeId} onChange={(event) => setRouteId(event.target.value)} className={inputClassName}>
+              <option value="">Select a route</option>
+              {routes.data?.map((route) => <option key={route.ROUTE_ID} value={route.ROUTE_ID}>{route.ORIGIN} to {route.DESTINATION} · {formatFare(route.FARE_RWF)} RWF</option>)}
+            </select>
+          </Field>
+          <Field label="Departure time">
+            <input required type="datetime-local" value={departureTime} onChange={(event) => setDepartureTime(event.target.value)} className={inputClassName} />
+          </Field>
+          {buses.error ? <ErrorMessage message={buses.error.message} /> : null}
+          {routes.error ? <ErrorMessage message={routes.error.message} /> : null}
+          <div className="flex justify-end gap-2">
+            <button type="button" onClick={() => setDialogOpen(false)} className={secondaryButtonClassName}>
+              Cancel
+            </button>
+            <button type="submit" disabled={createTrip.isPending || !routes.data?.length || !buses.data?.length} className={buttonClassName}>
               {createTrip.isPending ? 'Scheduling...' : 'Schedule trip'}
             </button>
-          </form>
-        </Panel>
-      </div>
+          </div>
+        </form>
+      </Dialog>
     </div>
   );
 }

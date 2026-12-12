@@ -3,7 +3,7 @@ import { ArrowRight, BusFront, Map, TicketCheck } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { api, formatDateTime, formatFare } from '../lib/api';
-import { EmptyMessage, ErrorMessage, LoadingMessage, PageHeader, Panel } from '@eticket/ui';
+import { EmptyMessage, ErrorMessage, LoadingMessage, PageHeader, Panel, RefreshButton } from '@eticket/ui';
 
 function Metric({ label, value, note, icon: Icon }: { label: string; value: string; note: string; icon: LucideIcon }) {
   return (
@@ -61,9 +61,12 @@ export default function HomePage() {
         title="Operations overview"
         description="A live view of routes, departures, and issued tickets."
         action={(
-          <Link to="/trips" className="inline-flex h-10 items-center gap-2 bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
-            View trips <ArrowRight className="size-4" aria-hidden="true" />
-          </Link>
+          <div className="flex flex-wrap items-center gap-2">
+            <RefreshButton
+              onClick={() => void Promise.all([routes.refetch(), trips.refetch(), tickets.refetch()])}
+              refreshing={routes.isFetching || trips.isFetching || tickets.isFetching}
+            />
+          </div>
         )}
       />
 
@@ -103,7 +106,6 @@ export default function HomePage() {
                     </div>
                     <div className="text-center">
                       <p className="text-xs font-medium text-foreground">{row.label}</p>
-                      <p className="text-[11px] tabular-nums text-muted-foreground">{row.count} tickets</p>
                     </div>
                   </div>
                 );

@@ -1,19 +1,7 @@
 -- Name       : IKUZWE SHEMA ELYSEE
 -- Student ID : 28938
 -- Group      : Wednesday Group C
--- Project    : Intercity Bus Ticketing System (busTicketing)
 -- PDB        : c_28938_elysee_busticket_db
--- Object     : sp_sell_ticket
--- Purpose    : A cashier sells one ticket at the counter (cash or MoMo).
---              This is the core task the system replaces paper tickets with.
--- Parameters : p_trip_id, p_customer_name, p_cashier_id IN; p_ticket_id OUT.
--- Rules      : trip exists; sales still open; at least one seat left; the
---              cashier works for the company that runs the bus; name not empty
---              and fits the column.
--- Locking    : the trip row is locked (FOR UPDATE WAIT 5) before seats are
---              counted, so two cashiers can never both sell the last seat.
--- Errors     : ORA-20001, -20002, -20003, -20004, -20005, -20015.
--- Commit     : none here. The caller commits after printing the ticket.
 
 CREATE OR REPLACE PROCEDURE sp_sell_ticket (
   p_trip_id       IN  ticket.trip_id%TYPE,

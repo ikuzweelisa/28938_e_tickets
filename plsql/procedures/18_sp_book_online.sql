@@ -1,15 +1,7 @@
 -- Name       : IKUZWE SHEMA ELYSEE
 -- Student ID : 28938
 -- Group      : Wednesday Group C
--- Project    : Intercity Bus Ticketing System (busTicketing)
 -- PDB        : c_28938_elysee_busticket_db
--- Object     : sp_book_online
--- Purpose    : A passenger books one ticket online. No cashier is recorded.
--- Parameters : p_trip_id, p_customer_name IN; p_ticket_id OUT.
--- Rules      : trip exists; sales still open; at least one seat left; name not
---              empty and fits the column.
--- Errors     : ORA-20001, -20002, -20003, -20005, -20015.
--- Commit     : none here. The caller commits.
 
 CREATE OR REPLACE PROCEDURE sp_book_online (
   p_trip_id       IN  ticket.trip_id%TYPE,

@@ -1,16 +1,7 @@
 -- Name       : IKUZWE SHEMA ELYSEE
 -- Student ID : 28938
 -- Group      : Wednesday Group C
--- Project    : Intercity Bus Ticketing System (busTicketing)
 -- PDB        : c_28938_elysee_busticket_db
--- Object     : sp_add_trip
--- Purpose    : The dispatcher schedules a departure: one bus on one route.
--- Parameters : p_bus_id, p_route_id, p_departure IN; p_trip_id OUT (new trip).
--- Rules      : departure at least c_trip_lead_min ahead; bus and route exist;
---              the bus has no other departure within c_bus_gap_min minutes.
--- Errors     : ORA-20008 bad departure, ORA-20010 bus missing,
---              ORA-20013 route missing, ORA-20009 bus already busy.
--- Commit     : none here. The caller commits (see plsql/README.md, Q5).
 
 CREATE OR REPLACE PROCEDURE sp_add_trip (
   p_bus_id    IN  trip.bus_id%TYPE,

@@ -1,20 +1,7 @@
 -- Name       : IKUZWE SHEMA ELYSEE
 -- Student ID : 28938
 -- Group      : Wednesday Group C
--- Project    : Intercity Bus Ticketing System (busTicketing)
 -- PDB        : c_28938_elysee_busticket_db
--- Object     : sp_reschedule_ticket
--- Purpose    : A passenger asks to travel on a later bus of the same company
---              on the same route, keeping the ticket already paid for.
--- Parameters : p_ticket_id IN;
---              p_trip_id IN OUT: IN = the trip the passenger asked for,
---                                OUT = the trip the ticket was actually moved to.
---              If the requested trip is full or closed, the next departure of
---              the same company on the same route with a free seat is chosen.
--- Errors     : ORA-20006 ticket missing, ORA-20007 too late to move,
---              ORA-20001 requested trip missing, ORA-20014 other route/company,
---              ORA-20012 no later trip has a seat, ORA-20003 seat taken meanwhile.
--- Commit     : none here. The caller commits.
 
 CREATE OR REPLACE PROCEDURE sp_reschedule_ticket (
   p_ticket_id IN     ticket.ticket_id%TYPE,

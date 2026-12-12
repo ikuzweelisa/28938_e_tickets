@@ -1,18 +1,20 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Plus, X } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { api } from '../lib/api';
 import {
+  Dialog,
   EmptyMessage,
   ErrorMessage,
   Field,
   LoadingMessage,
   PageHeader,
   Panel,
-  SuccessMessage,
+  RefreshButton,
   buttonClassName,
   inputClassName,
   secondaryButtonClassName,
+  toast,
 } from '@eticket/ui';
 
 export default function BusesPage() {
@@ -24,30 +26,21 @@ export default function BusesPage() {
   const [plateNo, setPlateNo] = useState('');
   const [busTypeId, setBusTypeId] = useState('');
   const [companyId, setCompanyId] = useState('');
-  const [createdBusId, setCreatedBusId] = useState<number | null>(null);
 
   const createBus = useMutation({
     mutationFn: api.createBus,
     onSuccess: async (result) => {
-      setCreatedBusId(result.busId);
+      toast.success(`Bus ${result.busId} was registered.`);
       setPlateNo('');
       setBusTypeId('');
       setCompanyId('');
       setDialogOpen(false);
       await queryClient.invalidateQueries({ queryKey: ['buses'] });
     },
+    onError: (error: Error) => {
+      toast.error(error.message);
+    },
   });
-
-  useEffect(() => {
-    if (!dialogOpen) return;
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') {
-        setDialogOpen(false);
-      }
-    }
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [dialogOpen]);
 
   function openDialog() {
     createBus.reset();
@@ -56,7 +49,6 @@ export default function BusesPage() {
 
   function submitBus(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setCreatedBusId(null);
     createBus.mutate({
       plateNo: plateNo.trim(),
       busTypeId: Number(busTypeId),
@@ -69,16 +61,21 @@ export default function BusesPage() {
       <PageHeader
         title="Buses"
         description="Registered vehicles across the intercity fleet."
-        action={
-          <button type="button" onClick={openDialog} className={buttonClassName}>
-            <Plus className="size-4" aria-hidden="true" />
-            Add new bus
-          </button>
-        }
+        action={(
+          <div className="flex flex-wrap items-center gap-2">
+            <RefreshButton
+              onClick={() => void Promise.all([buses.refetch(), busTypes.refetch(), companies.refetch()])}
+              refreshing={buses.isFetching || busTypes.isFetching || companies.isFetching}
+            />
+            <button type="button" onClick={openDialog} className={buttonClassName}>
+              <Plus className="size-4" aria-hidden="true" />
+              Add new bus
+            </button>
+          </div>
+        )}
       />
 
       {buses.error ? <div className="mb-5"><ErrorMessage message={buses.error.message} /></div> : null}
-      {createdBusId !== null ? <div className="mb-5"><SuccessMessage message={`Bus ${createdBusId} was registered.`} /></div> : null}
 
       <Panel
         title="Fleet directory"
@@ -114,36 +111,13 @@ export default function BusesPage() {
         ) : null}
       </Panel>
 
-      {dialogOpen ? (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
-          onClick={() => setDialogOpen(false)}
-        >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="add-bus-title"
-            className="w-full max-w-lg border border-border bg-card shadow-lg"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <div className="flex items-start justify-between border-b border-border px-4 py-3">
-              <div>
-                <h2 id="add-bus-title" className="text-sm font-semibold text-foreground">Add new bus</h2>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  Database rules validate the plate, company, and bus type.
-                </p>
-              </div>
-              <button
-                type="button"
-                aria-label="Close dialog"
-                onClick={() => setDialogOpen(false)}
-                className="inline-flex size-8 items-center justify-center text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary"
-              >
-                <X className="size-4" aria-hidden="true" />
-              </button>
-            </div>
-
-            <form onSubmit={submitBus} className="grid gap-4 p-4 sm:grid-cols-2">
+      <Dialog
+        open={dialogOpen}
+        onClose={() => setDialogOpen(false)}
+        title="Add new bus"
+        description="Database rules validate the plate, company, and bus type."
+      >
+        <form onSubmit={submitBus} className="grid gap-4 p-4 sm:grid-cols-2">
               <div className="sm:col-span-2">
                 <Field label="Plate number">
                   <input
@@ -196,11 +170,6 @@ export default function BusesPage() {
                   <ErrorMessage message={companies.error.message} />
                 </div>
               ) : null}
-              {createBus.error ? (
-                <div className="sm:col-span-2">
-                  <ErrorMessage message={createBus.error.message} />
-                </div>
-              ) : null}
               <div className="flex justify-end gap-2 sm:col-span-2">
                 <button
                   type="button"
@@ -214,9 +183,7 @@ export default function BusesPage() {
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-      ) : null}
+      </Dialog>
     </div>
   );
 }

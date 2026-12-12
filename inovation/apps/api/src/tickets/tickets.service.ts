@@ -12,7 +12,7 @@ export class TicketsService {
 
     try {
       const result = await connection.execute(
-        'SELECT ticket_id, issued_at, customer_name, company_name, plate_no, origin, destination, fare_rwf, departure_time, cashier_name, used_at FROM vw_ticket_details ORDER BY issued_at DESC',
+        'SELECT ticket_id, issued_at, customer_name, company_name, plate_no, origin, destination, fare_rwf, departure_time, cashier_name, used_at FROM vw_ticket_details ORDER BY issued_at DESC, ticket_id DESC',
         [],
         {
           outFormat: oracledb.OUT_FORMAT_OBJECT,

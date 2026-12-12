@@ -1,16 +1,7 @@
 -- Name       : IKUZWE SHEMA ELYSEE
 -- Student ID : 28938
 -- Group      : Wednesday Group C
--- Project    : Intercity Bus Ticketing System (busTicketing)
 -- PDB        : c_28938_elysee_busticket_db
--- Object     : sp_cancel_ticket
--- Purpose    : A passenger returns a ticket before departure; the seat is
---              freed and the cashier pays back the fare minus the fee.
--- Parameters : p_ticket_id IN; p_refund OUT (RWF to hand back).
--- Rules      : ticket exists; cancellation allowed until c_cancel_cutoff_min
---              minutes before departure.
--- Errors     : ORA-20006 ticket missing, ORA-20007 too late, ORA-20015 locked.
--- Commit     : none here. The caller commits after paying the refund.
 
 CREATE OR REPLACE PROCEDURE sp_cancel_ticket (
   p_ticket_id IN  ticket.ticket_id%TYPE,

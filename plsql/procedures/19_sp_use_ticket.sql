@@ -1,16 +1,8 @@
 -- Name       : IKUZWE SHEMA ELYSEE
 -- Student ID : 28938
 -- Group      : Wednesday Group C
--- Project    : Intercity Bus Ticketing System (busTicketing)
 -- PDB        : c_28938_elysee_busticket_db
--- Object     : sp_use_ticket
--- Purpose    : Marks a ticket as used when it is scanned at boarding, so the
---              same ticket cannot be used twice.
--- Parameters : p_ticket_id IN.
--- Errors     : ORA-20006 (no such ticket), ORA-20016 (already used).
--- Commit     : none here. The caller commits.
 
--- Add the column and refresh the view on an existing database (safe to re-run)
 DECLARE
   v_count PLS_INTEGER;
 BEGIN
