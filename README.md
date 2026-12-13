@@ -42,6 +42,8 @@ Modelled as a BPMN swimlane diagram in draw.io (diagrams.net): passenger, cashie
 
 ![ERD](docs/design/erd.png)
 
+[Open](https://viewer.diagrams.net/?tags=%7B%7D&lightbox=1&viewer-ui=classic&highlight=0000ff&edit=_blank&layers=1&nav=1&title=End&dark=auto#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)
+
 - [Data dictionary](docs/design/data_dictionary.md)
 - [Normalisation, UNF to 3NF](docs/design/normalization.md)
 
@@ -131,7 +133,8 @@ Tools: NestJS, React, Vite, Tailwind CSS, node-oracledb. Details, setup and scre
 
 ## Data pipeline
 
-![Data pipeline](docs/pipeline/data_pipeline.png)
+![Data pipeline](docs/pipeline/pipeline.png)
+[Open](https://app.eraser.io/workspace/IUF8NPM1tmJbPdmaxosC?origin=share)
 
 1. **Data source:** the Kaggle CSV (MIT licence, 457,609 bytes), kept unchanged in `data/raw/data.csv`.
 2. **Quality check and design:** 3,002 rows profiled. 9 duplicate rows, 14 missing boarding times and 11 missing cashier names were counted in the dataset card. The data was normalised from UNF to 3NF using 6 functional dependencies, each with zero conflicts, giving the ERD and data dictionary.
@@ -154,17 +157,16 @@ Tools: NestJS, React, Vite, Tailwind CSS, node-oracledb. Details, setup and scre
 
 ## Future work
 
-- **Mobile Money payment** at booking, so a seat is only confirmed when paid. This would cut no-shows.
 - **SMS ticket** sent to the passenger's phone, so passengers do not need a printed ticket.
 - **Logins for staff in the app**, with the app user's name recorded in the audit log. Today the log shows the `bt_api` account and the module.
 - **Seat maps**, so passengers can choose their seat.
 - **A rule that fits real operations:** real cashiers sell every day. In production the weekday rule would cover only master data (companies, buses, routes, fares), and sales would be allowed every day through the procedures.
 - **Demand forecasting** per route and day, to plan how many buses to send.
+- ** Live Bus Location** Live Bus Location
 
 ## Repository structure
 
 ```
-.
 ├── data/
 │   ├── raw/               
 │   └── dataset_card.md      
